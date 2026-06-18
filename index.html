@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Thi Thử Lý Hóa 2026 - Gemini AI</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 50%, #7dd3fc 100%); min-height: 100vh; padding-bottom: 80px; }
+        .container { max-width: 900px; margin: 20px auto; padding: 15px; }
+        .main-box { background: rgba(255, 255, 255, 0.6); backdrop-filter: blur(12px); padding: 20px; border-radius: 30px; box-shadow: 0 10px 25px rgba(0, 100, 200, 0.15); border: 1px solid rgba(255, 255, 255, 0.8); }
+        .header { text-align: center; margin-bottom: 20px; animation: fadeUp 0.8s ease; }
+        .header h1 { font-size: 1.8rem; font-weight: 800; color: #0369a1; }
+        .header p { color: #334155; font-weight: 500; }
+        
+        .selection-area { display: flex; flex-direction: column; gap: 20px; align-items: center; margin: 10px 0; }
+        .subject-buttons { display: flex; gap: 15px; justify-content: center; }
+        .btn-subject { padding: 12px 25px; font-size: 1.1rem; font-weight: bold; background: white; color: #0284c7; border: 2px solid #bae6fd; border-radius: 30px; cursor: pointer; transition: 0.2s; }
+        .btn-subject:active { transform: scale(0.95); }
+        .btn-subject.active { background: #0284c7; color: white; border-color: #0284c7; box-shadow: 0 4px 10px rgba(2, 132, 199, 0.4); }
+        .btn-start { padding: 12px 40px; font-size: 1.2rem; font-weight: bold; background: #0284c7; color: white; border: none; border-radius: 30px; cursor: pointer; box-shadow: 0 4px 15px rgba(2, 132, 199, 0.5); transition: 0.2s; display: none; }
+        .btn-start:active { transform: scale(0.95); }
+
+        #exam-area { display: none; animation: fadeUp 0.6s ease; }
+        .header-exam { display: flex; justify-content: space-between; font-weight: 600; border-bottom: 2px solid #bae6fd; padding-bottom: 10px; margin-bottom: 15px; color: #1e293b; font-size: 0.9rem;}
+        .question-block { background: white; padding: 15px; border-radius: 15px; margin-bottom: 15px; border-left: 5px solid #38bdf8; }
+        .q-title { font-size: 1rem; margin-bottom: 10px; font-weight: 600; line-height: 1.4; }
+        .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .option-btn { background: #f0f9ff; padding: 10px; border-radius: 8px; border: 1px solid #e0f2fe; cursor: pointer; font-weight: 500; text-align: center; transition: 0.2s; }
+        .option-btn:active { background: #bae6fd; }
+        .option-btn.active { background: #0284c7; color: white; border-color: #0284c7; }
+        .tf-options { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+        .tf-item { background: #f8fafc; padding: 6px 12px; border-radius: 8px; border: 1px solid #e2e8f0; display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 0.9rem; }
+        .tf-item input { width: 16px; height: 16px; cursor: pointer; }
+        .short-input { width: 70px; padding: 6px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; color: #1e293b; font-size: 1rem; text-align: center; }
+
+        .pagination { display: flex; justify-content: center; gap: 15px; align-items: center; margin: 20px 0; }
+        .page-btn { padding: 10px 15px; border: none; background: #e0f2fe; color: #0284c7; border-radius: 8px; cursor: pointer; font-size: 1.1rem; font-weight: bold; }
+        .page-btn:active { background: #0284c7; color: white; }
+        .page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+        .btn-submit-wrapper { text-align: center; margin: 20px 0; }
+        .btn-submit { padding: 10px 35px; font-size: 1.1rem; border: none; border-radius: 30px; background: #ef4444; color: white; cursor: pointer; box-shadow: 0 4px 10px rgba(239, 68, 68, 0.4); }
+        .btn-submit:active { transform: scale(0.95); }
+
+        .overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center; z-index: 999; }
+        .overlay.active { display: flex; }
+        .popup-box { background: white; padding: 25px; border-radius: 20px; text-align: center; max-width: 350px; width: 90%; animation: popUp 0.4s ease; color: #1e293b; }
+        .popup-buttons { display: flex; justify-content: center; gap: 15px; margin-top: 20px; }
+        .btn-confirm { background: #0284c7; color: white; border: none; padding: 10px 20px; border-radius: 10px; cursor: pointer; }
+        .btn-cancel { background: #ef4444; color: white; border: none; padding: 10px 20px; border-radius: 10px; cursor: pointer; }
+        .result-box h2 { color: #0284c7; margin-bottom: 10px; }
+
+        .footer { position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(8px); padding: 12px; text-align: center; font-size: 0.85rem; font-weight: 600; color: #0c4a6e; border-top: 2px solid #bae6fd; z-index: 100; }
+        @keyframes fadeUp { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
+        @keyframes popUp { from { transform: scale(0.9); opacity:0; } to { transform: scale(1); opacity:1; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="main-box">
+        <div class="header">
+            <h1>🚀 Lý/Hóa AI 2026</h1>
+            <p>Sáng tạo tương lai - Chinh phục kỳ thi</p>
+        </div>
+        <div id="landing-page" class="selection-area">
+            <div class="subject-buttons">
+                <button class="btn-subject active" onclick="selectSubject('ly', this)">🔥 Vật Lý</button>
+                <button class="btn-subject" onclick="selectSubject('hoa', this)">🧪 Hoá Học</button>
+            </div>
+            <button class="btn-start" id="btn-start" onclick="startExam()">📝 Bắt Đầu Ngay</button>
+        </div>
+        <div id="exam-area">
+            <div class="header-exam">
+                <span>📌 Môn: <span id="subject-display">Vật Lý</span></span>
+                <span>Trang <span id="page-indicator">1</span></span>
+            </div>
+            <div id="questions-container"></div>
+            <div class="pagination">
+                <button class="page-btn" id="prev-btn" onclick="changePage(-1)"> &lt; </button>
+                <span id="page-info">1 / 1</span>
+                <button class="page-btn" id="next-btn" onclick="changePage(1)"> &gt; </button>
+            </div>
+            <div class="btn-submit-wrapper">
+                <button class="btn-submit" onclick="submitExam()">📤 Nộp Bài</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="overlay" class="overlay">
+    <div id="popup-content" class="popup-box">
+        <h2 id="popup-title">Xác nhận</h2>
+        <p id="popup-message">Bạn chắc chưa?</p>
+        <div id="popup-buttons" class="popup-buttons">
+            <button class="btn-confirm" onclick="confirmSubmit()">Đồng ý</button>
+            <button class="btn-cancel" onclick="closePopup()">Hủy</button>
+        </div>
+    </div>
+</div>
+<div class="footer">Phạm Tiến Trung 12A5 THPT Nam Đông Quan</div>
+
+<script>
+    // 🛑 QUAN TRỌNG: DÁN API KEY GOOGLE GEMINI CỦA BẠN VÀO ĐÂY
+    // Lấy key tại: https://makersuite.google.com/app/apikey
+    const API_KEY = "AQ.Ab8RN6JF4o_uJEGGU0IEEYk7MvlbTM7AO3OT3rifZ3CMVGtEPw"; 
+    
+    // Gemini 2.0 Flash là model nhanh nhất hiện tại của Google
+    const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${API_KEY}`;
+
+    let currentSubject = 'ly';
+    let allQuestions = [];
+    let currentPage = 0;
+    const questionsPerPage = 3;
+    let userAnswers = {};
+    let confirmCallback = null;
+
+    function selectSubject(sub, el) {
+        currentSubject = sub;
+        document.querySelectorAll('.btn-subject').forEach(b => b.classList.remove('active'));
+        el.classList.add('active');
+        document.getElementById('btn-start').style.display = 'block';
+        document.getElementById('subject-display').innerText = sub === 'ly' ? 'Vật Lý' : 'Hoá Học';
+    }
+
+    async function startExam() {
+        document.getElementById('landing-page').style.display = 'none';
+        document.getElementById('exam-area').style.display = 'block';
+        document.getElementById('questions-container').innerHTML = '<div style="text-align:center; padding:20px; color:#334155;">⏳ Gemini AI đang tạo đề, vui lòng chờ vài giây...</div>';
+        
+        const promptText = `Hãy tạo đề thi trắc nghiệm môn ${currentSubject === 'ly' ? 'Vật Lý' : 'Hoá Học'} lớp 12 (dạng thi THPTQG). Gồm 28 câu hỏi như sau:
+        - 18 câu trắc nghiệm 4 đáp án A, B, C, D (chỉ 1 đáp án đúng).
+        - 4 câu đúng/sai (mỗi câu có 4 ý a, b, c, d).
+        - 6 câu trả lời ngắn (đáp án là một con số, tối đa 4 kí tự).
+        
+        Yêu cầu: Chỉ trả lời DUY NHẤT một JSON hợp lệ (mảng các object), không thêm bất cứ ký tự markdown hay giải thích nào khác.
+        Cấu trúc JSON mỗi câu:
+        - Với loại "choice": { "id": 1, "type": "choice", "content": "...", "options": ["A. Nội dung", "B. Nội dung", "C. Nội dung", "D. Nội dung"], "correct": 0 }
+        - Với loại "tf": { "id": 19, "type": "tf", "content": "...", "correct": {"a": true, "b": false, "c": false, "d": true} }
+        - Với loại "short": { "id": 23, "type": "short", "content": "...", "correct": 5 }
+        (Lưu ý: "correct" ở trắc nghiệm là index của đáp án đúng bắt đầu từ 0).`;
+
+        try {
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: promptText }] }]
+                })
+            });
+            const data = await response.json();
+            let rawText = data.candidates[0].content.parts[0].text;
+            
+            // Dọn dẹp code thừa nếu AI thêm ```json
+            rawText = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
+            allQuestions = JSON.parse(rawText);
+        } catch (error) {
+            alert("⚠️ Lỗi gọi AI! Hãy kiểm tra lại API Key hoặc mạng. Nếu đúng key rồi mà lỗi là do bạn đã sử dụng hết quota miễn phí của Google.");
+            return;
+        }
+        userAnswers = {}; renderPage(0);
+    }
+
+    function renderPage(pageIndex) {
+        const container = document.getElementById('questions-container');
+        container.innerHTML = '';
+        const start = pageIndex * questionsPerPage;
+        const end = Math.min(start + questionsPerPage, allQuestions.length);
+        const pageQuestions = allQuestions.slice(start, end);
+
+        pageQuestions.forEach(q => {
+            let html = `<div class="question-block"><div class="q-title">${q.content}</div>`;
+            if(q.type === 'choice') {
+                html += `<div class="options">`;
+                q.options.forEach((opt, index) => {
+                    const isSelected = userAnswers[q.id] === index;
+                    html += `<div class="option-btn ${isSelected ? 'active' : ''}" onclick="selectAnswer(${q.id}, ${index}, this)">${opt}</div>`;
+                });
+                html += `</div>`;
+            } else if(q.type === 'tf') {
+                html += `<div class="tf-options">`;
+                ['a','b','c','d'].forEach(k => {
+                    let checked = userAnswers[q.id] && userAnswers[q.id][k] ? 'checked' : '';
+                    html += `<label class="tf-item"><input type="checkbox" onchange="selectTF(${q.id}, '${k}', this.checked)"> ${k.toUpperCase()}</label>`;
+                });
+                html += `</div>`;
+            } else if(q.type === 'short') {
+                let val = userAnswers[q.id] || '';
+                html += `<input type="text" class="short-input" maxlength="4" value="${val}" oninput="selectShort(${q.id}, this.value)">`;
+            }
+            html += `</div>`;
+            container.innerHTML += html;
+        });
+
+        const totalPages = Math.ceil(allQuestions.length / questionsPerPage);
+        document.getElementById('page-info').innerText = `${pageIndex + 1} / ${totalPages}`;
+        document.getElementById('prev-btn').disabled = pageIndex === 0;
+        document.getElementById('next-btn').disabled = pageIndex === totalPages - 1;
+    }
+
+    function selectAnswer(id, index, element) {
+        userAnswers[id] = index;
+        document.querySelectorAll(`.option-btn`).forEach(el => el.classList.remove('active'));
+        element.classList.add('active');
+    }
+    function selectTF(id, key, checked) {
+        if(!userAnswers[id]) userAnswers[id] = {};
+        userAnswers[id][key] = checked;
+    }
+    function selectShort(id, value) { userAnswers[id] = value; }
+    function changePage(direction) {
+        const totalPages = Math.ceil(allQuestions.length / questionsPerPage);
+        if ((direction === 1 && currentPage < totalPages - 1) || (direction === -1 && currentPage > 0)) {
+            currentPage += direction; renderPage(currentPage);
+        }
+    }
+
+    function submitExam() {
+        let answeredCount = 0;
+        allQuestions.forEach(q => {
+            if(q.type === 'choice' && userAnswers[q.id] !== undefined) answeredCount++;
+            else if(q.type === 'tf' && userAnswers[q.id]) answeredCount++;
+            else if(q.type === 'short' && userAnswers[q.id] && userAnswers[q.id].trim() !== '') answeredCount++;
+        });
+        document.getElementById('overlay').classList.add('active');
+        if(answeredCount < allQuestions.length) {
+            document.getElementById('popup-title').innerText = "⚠️ Cảnh báo";
+            document.getElementById('popup-message').innerText = `Bạn mới làm ${answeredCount}/${allQuestions.length} câu. Chưa làm hết, xác nhận nộp?`;
+            document.getElementById('popup-buttons').style.display = 'flex'; confirmCallback = calculateResult;
+        } else {
+            document.getElementById('popup-title').innerText = " Xác nhận nộp bài";
+            document.getElementById('popup-message').innerText = "Bạn đã hoàn thành hết. Hãy nộp bài để xem kết quả!";
+            document.getElementById('popup-buttons').style.display = 'flex'; confirmCallback = calculateResult;
+        }
+    }
+    function confirmSubmit() { if(confirmCallback) confirmCallback(); closePopup(); }
+    function closePopup() { document.getElementById('overlay').classList.remove('active'); confirmCallback = null; }
+
+    function calculateResult() {
+        let correctCount = 0;
+        allQuestions.forEach(q => {
+            let userAns = userAnswers[q.id]; let isCorrect = false;
+            if(q.type === 'choice') { if(userAns === q.correct) isCorrect = true; } 
+            else if(q.type === 'tf') {
+                if(userAns) { let allMatch = true; for(let k in q.correct) { if(userAns[k] !== q.correct[k]) { allMatch = false; break; } } if(allMatch) isCorrect = true; }
+            } else if(q.type === 'short') { if(userAns && parseInt(userAns) === q.correct) isCorrect = true; }
+            if(isCorrect) correctCount++;
+        });
+
+        document.getElementById('overlay').classList.add('active');
+        document.getElementById('popup-title').innerHTML = "📊 TỔNG KẾT THI THỬ";
+        document.getElementById('popup-message').innerHTML = `
+            <div class="result-box">
+                <h2>${correctCount} / ${allQuestions.length}</h2>
+                <p>Bạn đã trả lời đúng <strong style="color:#0284c7;">${correctCount}</strong> trên tổng số <strong>${allQuestions.length}</strong> câu.</p>
+            </div>
+        `;
+        document.getElementById('popup-buttons').style.display = 'none';
+    }
+</script>
+</body>
+</html>
